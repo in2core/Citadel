@@ -6,8 +6,8 @@ import PackageDescription
 let package = Package(
     name: "Citadel",
     platforms: [
-        .macOS(.v14),
-        .iOS(.v17)
+        .macOS(.v13),
+        .iOS(.v16),
     ],
     products: [
         .library(

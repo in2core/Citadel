@@ -198,15 +198,31 @@ extension SSHClient {
             }
 
             group.addTask {
-                await withDiscardingTaskGroup { group in
-                    for await client in newClients {
-                        group.addTask {
-                            do {
-                                try await onAccept(client)
-                            } catch {
-                                self.logger.error("Error in remote port forwarded connection", metadata: [
-                                    "error": "\(error)"
-                                ])
+                if #available(macOS 14.0, iOS 17.0, *) {
+                    await withDiscardingTaskGroup { group in
+                        for await client in newClients {
+                            group.addTask {
+                                do {
+                                    try await onAccept(client)
+                                } catch {
+                                    self.logger.error("Error in remote port forwarded connection", metadata: [
+                                        "error": "\(error)"
+                                    ])
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    await withTaskGroup { group in
+                        for await client in newClients {
+                            group.addTask {
+                                do {
+                                    try await onAccept(client)
+                                } catch {
+                                    self.logger.error("Error in remote port forwarded connection", metadata: [
+                                        "error": "\(error)"
+                                    ])
+                                }
                             }
                         }
                     }
